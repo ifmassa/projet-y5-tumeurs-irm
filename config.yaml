@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------
+# Configuration du projet Y5 - à compléter par l'équipe
+# ---------------------------------------------------------------
+equipe:
+  nom1: "FORGO"                 # <- remplacer (sert aussi au nom du fichier rapport)
+  prenom1: "Issouf"
+  nom2: "BAMBARA"
+  prenom2: "Gaihon Cheick Aboubacar"
+  formation: "Master 2 - Application à la reconnaissance des formes"
+  enseignant: "M. Augustin SOMDA"
+  repartition:                 # répartition du travail (section 7 du rapport)
+    - "Issouf FORGO : exploration des données, découpage, entraînements, évaluation."
+    - "Gaihon Cheick Aboubacar BAMBARA : analyse des erreurs, export ONNX, application Gradio, déploiement, rapport."
+
+liens:
+  github: "https://github.com/ifmassa/projet-y5-tumeurs-irm"
+  application: "https://huggingface.co/spaces/iforgo/detection-tumeurs-irm"
+  temps_reponse_ms: null       # temps de réponse mesuré sur l'application en ligne (ex. 450)
+
+donnees:
+  seed: 42                     # graine unique pour le découpage
+  test_fraction: 0.12          # part des images réservées au test (prélevées dans train, par patient)
+
+entrainement:
+  epochs: 100
+  patience: 25
+  imgsz: 640
+  batch: 16
+  seed: 0
+  # Une seule modification à la fois par rapport à E1
+  experiences:
+    - {id: E1, modele: yolo11n.pt, mosaic: 1.0, description: "Référence : YOLO11n pré-entraîné COCO, augmentations par défaut"}
+    - {id: E2, modele: yolo11s.pt, mosaic: 1.0, description: "Modèle plus grand : YOLO11s (vs E1)"}
+    - {id: E3, modele: yolo11n.pt, mosaic: 0.0, description: "YOLO11n sans mosaic (vs E1)"}
+    - {id: E4, modele: yolo11s.pt, mosaic: 0.0, description: "YOLO11s sans mosaic (vs E2)"}
+
+seuil:
+  beta: 2.0                    # F-beta avec beta=2 : le rappel compte 2x plus que la précision
+  iou_match: 0.5               # IoU minimal pour qu'une détection compte comme vraie

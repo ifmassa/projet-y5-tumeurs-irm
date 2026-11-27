@@ -1,0 +1,9 @@
+data/brain-tumor/
+data/brain-tumor-split/
+data/*.zip
+runs/
+__pycache__/
+.ipynb_checkpoints/
+*.zip
+.env
+yolo11*.pt

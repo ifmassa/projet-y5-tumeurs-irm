@@ -1,0 +1,95 @@
+{
+  "classes": {
+    "0": "tumor"
+  },
+  "splits": {
+    "train": {
+      "images": 859,
+      "boxes": 913,
+      "patients": 126,
+      "images_sans_boite": 0,
+      "boites_par_classe": {
+        "tumor": 913
+      },
+      "boites_par_image": {
+        "1": 809,
+        "2": 46,
+        "3": 4
+      }
+    },
+    "val": {
+      "images": 121,
+      "boxes": 123,
+      "patients": 25,
+      "images_sans_boite": 0,
+      "boites_par_classe": {
+        "tumor": 123
+      },
+      "boites_par_image": {
+        "1": 119,
+        "2": 2
+      }
+    },
+    "test": {
+      "images": 135,
+      "boxes": 144,
+      "patients": 32,
+      "images_sans_boite": 0,
+      "boites_par_classe": {
+        "tumor": 144
+      },
+      "boites_par_image": {
+        "1": 127,
+        "2": 7,
+        "3": 1
+      }
+    }
+  },
+  "global": {
+    "images": 1115,
+    "boites": 1180,
+    "tailles_images": {
+      "512x512": 744,
+      "192x256": 175,
+      "256x256": 162,
+      "240x320": 8,
+      "224x256": 7,
+      "448x512": 7,
+      "480x512": 5,
+      "320x384": 3,
+      "416x512": 3,
+      "320x320": 1
+    },
+    "aire_relative_pct": {
+      "min": 0.13018252,
+      "q1": 0.7884326787,
+      "mediane": 1.4164420050000002,
+      "q3": 2.304881138,
+      "max": 11.2825103799,
+      "moyenne": 1.7023058513083051
+    },
+    "cote_equivalent_px": {
+      "mediane": 47.17079885514286,
+      "min": 9.236688600748646,
+      "max": 130.381682148989
+    },
+    "petites_boites_pct": 33.89830508474576,
+    "centre_x_moyen": 0.4948930576271186,
+    "centre_y_moyen": 0.42266472796610166,
+    "groupes_officiel": {
+      "train": 158,
+      "val": 25
+    },
+    "coupes_par_patient": {
+      "mediane": 4.0,
+      "max": 16,
+      "lot_V1_sans_id": 223
+    }
+  },
+  "qualite": {
+    "boites_hors_image": 0,
+    "boites_degenerees_lt4px": 0,
+    "groupes_doublons_exacts": 0,
+    "doublons_entre_jeux": 0
+  }
+}
