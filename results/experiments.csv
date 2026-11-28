@@ -1,0 +1,5 @@
+id,modele,mosaic,description,epochs_effectues,parametres_M,duree_min,val_precision,val_rappel,val_mAP50,val_mAP50_95,inference_ms_gpu,poids,materiel
+E1,yolo11n,1.0,"Référence : YOLO11n pré-entraîné COCO, augmentations par défaut",99,2.62,21.0,0.9664,0.9344,0.9833,0.7545,5.98,runs/E1/weights/best.pt,Tesla T4
+E2,yolo11s,1.0,Modèle plus grand : YOLO11s (vs E1),99,9.46,23.8,0.9654,0.9675,0.9826,0.7359,9.25,runs/E2/weights/best.pt,Tesla T4
+E3,yolo11n,0.0,YOLO11n sans mosaic (vs E1),80,2.62,16.3,0.9511,0.9512,0.979,0.7403,4.72,runs/E3/weights/best.pt,Tesla T4
+E4,yolo11s,0.0,YOLO11s sans mosaic (vs E2),81,9.46,20.7,0.975,0.9495,0.9876,0.7432,9.18,runs/E4/weights/best.pt,Tesla T4

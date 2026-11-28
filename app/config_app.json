@@ -1,0 +1,7 @@
+{
+  "seuil": 0.125,
+  "modele": "yolo11s",
+  "experience": "E4",
+  "test_mAP50": 0.982,
+  "test_rappel_seuil": 0.972
+}

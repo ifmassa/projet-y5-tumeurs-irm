@@ -1,0 +1,8 @@
+{
+  "cpu_pt_ms": 316.6,
+  "cpu_onnx_ms": 276.9,
+  "images": 50,
+  "taille_pt_Mo": 19.2,
+  "taille_onnx_Mo": 37.9,
+  "ultralytics": "8.4.220"
+}

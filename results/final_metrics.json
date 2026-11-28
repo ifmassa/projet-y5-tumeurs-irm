@@ -1,0 +1,72 @@
+{
+  "meilleure_experience": "E4",
+  "modele": "yolo11s",
+  "mosaic": "0.0",
+  "poids": "runs/E4/weights/best.pt",
+  "classe_positive": "tumor",
+  "seuil": {
+    "valeur": 0.125,
+    "critere": "max F2 sur la validation",
+    "validation": {
+      "seuil": 0.125,
+      "precision": 0.9230769230769231,
+      "rappel": 0.975609756097561,
+      "f1": 0.9486166007905139,
+      "f2": 0.9646302250803858,
+      "tp": 120,
+      "fp": 10,
+      "fn": 3,
+      "rappel_image": 0.9834710743801653
+    }
+  },
+  "test_ultralytics": {
+    "precision": 0.9518376304409096,
+    "rappel": 0.9652777777777778,
+    "mAP50": 0.9823188891630721,
+    "mAP50_95": 0.7498303038981224,
+    "vitesse_ms": {
+      "preprocess": 3.5894327037037024,
+      "inference": 9.022886807408078,
+      "loss": 0.0007417333352821987,
+      "postprocess": 3.4131783037048957
+    }
+  },
+  "test_seuil_retenu": {
+    "seuil": 0.125,
+    "precision": 0.9032258064516129,
+    "rappel": 0.9722222222222222,
+    "f1": 0.9364548494983277,
+    "f2": 0.9575923392612858,
+    "tp": 140,
+    "fp": 15,
+    "fn": 4,
+    "rappel_image": 0.9851851851851852
+  },
+  "test_seuil_0_25": {
+    "seuil": 0.25,
+    "precision": 0.9391891891891891,
+    "rappel": 0.9652777777777778,
+    "f1": 0.952054794520548,
+    "f2": 0.9599447513812155,
+    "tp": 139,
+    "fp": 9,
+    "fn": 5,
+    "rappel_image": 0.9777777777777777
+  },
+  "erreurs_test": {
+    "images_test": 135,
+    "tumeurs_test": 144,
+    "images_avec_fn": 4,
+    "images_avec_fp": 13,
+    "aire_mediane_trouvees_pct": 1.5339186638000004,
+    "aire_mediane_manquees_pct": 0.5217629653499996,
+    "fichiers_fn": [
+      "00060_70.jpg",
+      "00061_127.jpg",
+      "00071_183.jpg",
+      "87 (5).jpg"
+    ]
+  },
+  "objectif_mAP50_val_0_70_atteint": true,
+  "val_mAP50_meilleur": 0.9876
+}

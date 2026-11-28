@@ -2,7 +2,7 @@
 # Configuration du projet Y5 - à compléter par l'équipe
 # ---------------------------------------------------------------
 equipe:
-  nom1: "FORGO"                 # <- remplacer (sert aussi au nom du fichier rapport)
+  nom1: "FORGO"                # sert aussi au nom du fichier rapport
   prenom1: "Issouf"
   nom2: "BAMBARA"
   prenom2: "Gaihon Cheick Aboubacar"
@@ -37,3 +37,37 @@ entrainement:
 seuil:
   beta: 2.0                    # F-beta avec beta=2 : le rappel compte 2x plus que la précision
   iou_match: 0.5               # IoU minimal pour qu'une détection compte comme vraie
+
+# Commentaires rédigés après examen des figures test_faux_negatifs.png et test_faux_positifs.png
+# (insérés tels quels dans les sections 5.2 et 5.3 du rapport)
+analyse_erreurs:
+  faux_negatifs:
+    "00060_70.jpg": >-
+      vraie omission. La lésion annotée est petite ; le modèle place sa seule boîte (confiance 0,74)
+      sur une zone hyperintense plus volumineuse et voisine, non annotée. Cette prédiction compte
+      donc comme fausse alarme et la tumeur comme manquée.
+    "00061_127.jpg": >-
+      erreur de délimitation. La boîte prédite (0,82) contient la petite lésion annotée mais elle est
+      beaucoup plus grande, si bien que l'IoU reste inférieur à 0,5 ; la zone est néanmoins signalée.
+    "00071_183.jpg": >-
+      erreur de délimitation à faible confiance (0,32). La boîte prédite est décalée vers l'arrière
+      et ne recouvre qu'une partie de la lésion annotée.
+    "87 (5).jpg": >-
+      erreur de délimitation sur une coupe coronale. La boîte prédite (0,68) englobe la lésion annotée
+      mais déborde largement ; une seconde boîte (0,34) est placée sur une zone sombre de l'autre hémisphère.
+  synthese_fn: >-
+    Sur les quatre tumeurs comptées comme manquées, une seule (00060_70) est réellement ignorée. Dans
+    les trois autres cas, le modèle signale bien la région de la lésion, mais avec une boîte trop grande
+    ou décalée (IoU inférieur à 0,5). Le rappel strict de 97,2 % sous-estime donc la capacité du modèle à
+    attirer l'œil sur la tumeur ; la limite observée est surtout la précision de la délimitation des
+    petites lésions, ce qui rejoint le mAP50-95 plus modeste (0,750).
+  faux_positifs: >-
+    Sur ces exemples, les fausses alarmes sont presque toutes situées sur la tumeur ou à son contact,
+    et non sur des structures saines. On distingue (a) des boîtes doublons ou partielles sur une même
+    lésion, que la suppression des non-maxima (seuil IoU 0,7) ne fusionne pas (00078_239, 00150_10,
+    00150_235, 00156_148, 00273_90, 00334_101) ; (b) des boîtes trop grandes ou décalées sur une vraie
+    lésion (00186_207, 00071_183), qui comptent à la fois comme fausse alarme et comme tumeur manquée.
+    La coupe 00150_235, très pixelisée, illustre aussi l'effet des images de faible résolution. Ces
+    erreurs de délimitation sont sans conséquence pour un utilisateur qui cherche où regarder, mais elles
+    pénalisent la précision et le mAP50-95. Comme le jeu ne contient aucune image saine, le taux de fausses
+    alarmes sur un cerveau normal reste, lui, inconnu (section 5.4).

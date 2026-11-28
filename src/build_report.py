@@ -179,12 +179,12 @@ class Rapport:
         shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), color)
         ppr.append(shd)
 
-    def attente(self, text):
+    def attente(self, text, titre="En attente des résultats d'entraînement. ", auto=True):
         para = self.doc.add_paragraph()
-        r = para.add_run("En attente des résultats d'entraînement. ")
+        r = para.add_run(titre)
         r.bold = True; r.font.color.rgb = RGBColor(0x9C, 0x4A, 0x00)
-        self._rich(para, text + " Cette partie est remplie automatiquement par `src/build_report.py` après "
-                   "exécution des notebooks 02 et 03 sur Google Colab.")
+        self._rich(para, text + (" Cette partie est remplie automatiquement par `src/build_report.py` après "
+                   "exécution des notebooks 02 et 03 sur Google Colab." if auto else ""))
         self._shade(para, "FDF0E3")
         para.paragraph_format.left_indent = Cm(0.3); para.paragraph_format.right_indent = Cm(0.3)
         para.paragraph_format.space_before = Pt(4); para.paragraph_format.space_after = Pt(10)
@@ -343,6 +343,10 @@ def load_all():
     }
 
 
+def nom(m):
+    return str(m).replace("yolo", "YOLO")
+
+
 def xp_by_id(X, i):
     return next((r for r in X if r["id"] == i), None) if X else None
 
@@ -405,7 +409,7 @@ def build():
     n_img = g["images"]
     if FM:
         tu = FM["test_ultralytics"]; ts = FM["test_seuil_retenu"]
-        res_txt = (f"Le meilleur modèle, {FM['modele'].upper()} ({FM['meilleure_experience']}), atteint un mAP50 de "
+        res_txt = (f"Le meilleur modèle, {nom(FM['modele'])} ({FM['meilleure_experience']}), atteint un mAP50 de "
                    f"{fr(FM['val_mAP50_meilleur'])} sur la validation (objectif : 0,70) et, sur le test jamais vu, un mAP50 de "
                    f"{fr(tu['mAP50'])} et un mAP50-95 de {fr(tu['mAP50_95'])}. Au seuil de confiance {fr(FM['seuil']['valeur'], 3)} "
                    f"choisi sur la validation pour favoriser le rappel, il retrouve {pct(ts['rappel'])} des tumeurs du test "
@@ -572,7 +576,7 @@ def build():
     R.figure("yolo", FIGURES / "schema_yolo11.png", "Schéma simplifié de l'architecture YOLO11 utilisée", 16)
     R.p(f"Deux tailles sont comparées ({R.T('modeles')}) : la version *nano* (n), la plus légère, et la version *small* (s), "
         f"environ trois fois et demie plus lourde. Les valeurs de ce tableau sont celles publiées par Ultralytics pour COCO ; "
-        f"le nombre de paramètres mesuré sur nos modèles (une seule classe) figure dans le {R.T('experiences')}.")
+        f"le nombre de paramètres mesuré sur nos modèles (une seule classe) figure dans le tableau des expériences (section 4.1).")
     R.table("modeles", ["Modèle", "Paramètres (COCO)", "GFLOPs (640)", "mAP50-95 COCO", "Usage visé"], [
         ["YOLO11n", "2,6 M", "6,5", "39,5", "CPU, application légère"],
         ["YOLO11s", "9,4 M", "21,5", "47,0", "meilleure précision, plus lent"],
@@ -636,13 +640,13 @@ def build():
             f"**validation** avec les poids `best.pt` de chaque expérience. La {R.F('courbes')} montre l'évolution du mAP50 "
             f"de validation au fil des époques et les pertes du meilleur modèle ; la {R.F('comparaison')} compare les scores "
             f"finaux.")
-        R.table("experiences", ["Id", "Modèle", "Mosaïque", "Époques", "Param.", "Durée", "Précision", "Rappel", "mAP50",
+        R.table("experiences", ["Id", "Modèle", "Mosaic", "Ép.", "Param.", "Durée", "Précision", "Rappel", "mAP50",
                                 "mAP50-95"],
                 [[r["id"] + (" ★" if best and r["id"] == best["id"] else ""), r["modele"], fr(float(r["mosaic"]), 1),
                   r["epochs_effectues"], fr(r["parametres_M"], 2) + " M", fr(r["duree_min"], 1) + " min",
                   fr(r["val_precision"]), fr(r["val_rappel"]), fr(r["val_mAP50"]), fr(r["val_mAP50_95"])] for r in X],
                 "Résultats des expériences sur la validation (★ : modèle retenu)",
-                widths_cm=[1.3, 1.8, 1.6, 1.5, 1.6, 1.7, 1.7, 1.6, 1.6, 1.8], font=9)
+                widths_cm=[1.4, 1.8, 1.5, 1.1, 1.7, 1.9, 1.8, 1.6, 1.6, 1.8], font=9)
         R.figure("courbes", FIGURES / "courbes_apprentissage.png", "Courbes d'apprentissage (validation) et pertes du meilleur modèle", 16)
         R.figure("comparaison", FIGURES / "comparaison_experiences.png", "Comparaison des expériences sur la validation", 14)
     else:
@@ -685,6 +689,17 @@ def build():
                          "121 images de validation, ces écarts restent dans la marge de variabilité entre entraînements.")
             txt += " " + concl
         R.p(txt)
+        if best:
+            ecart = max(r["val_mAP50"] for r in X) - min(r["val_mAP50"] for r in X)
+            if ecart < 0.015:
+                leger = min(X, key=lambda r: r["parametres_M"])
+                R.p(f"**Choix du modèle.** Les quatre expériences sont très proches : leurs mAP50 de validation ne "
+                    f"diffèrent que de {fr(ecart)} au plus. {best['id']} ({nom(best['modele'])}, mosaïque "
+                    f"{fr(float(best['mosaic']), 1)}) est retenu par la règle fixée avant les expériences (meilleur mAP50 "
+                    f"de validation), mais cet avantage est inférieur à la variabilité attendue sur 121 images. "
+                    + (f"{nom(leger['modele'])}, {fr(best['parametres_M'] / leger['parametres_M'], 1)} fois plus léger, "
+                       f"serait un choix tout aussi défendable pour une application sur CPU."
+                       if leger["modele"] != best["modele"] else ""))
     else:
         R.attente("La comparaison avec et sans mosaïque (E1 vs E3, E2 vs E4) et son interprétation seront insérées ici.")
     R.h2("4.4 Choix du seuil favorisant le rappel")
@@ -713,7 +728,7 @@ def build():
         tu, ts, t25 = FM["test_ultralytics"], FM["test_seuil_retenu"], FM["test_seuil_0_25"]
         er = FM["erreurs_test"]
         lo, hi = wilson(int(ts["tp"]), int(ts["tp"] + ts["fn"]))
-        R.p(f"Le modèle {FM['meilleure_experience']} ({FM['modele']}) est évalué une seule fois sur les {er['images_test']} "
+        R.p(f"Le modèle {FM['meilleure_experience']} ({nom(FM['modele'])}) est évalué une seule fois sur les {er['images_test']} "
             f"images de test ({er['tumeurs_test']} tumeurs, {S['patients']['test']} patients jamais vus) "
             f"({R.T('test')}). Les métriques indépendantes du seuil sont calculées par Ultralytics ; les métriques au seuil "
             f"sont calculées par notre script d'appariement (IoU ≥ 0,5).")
@@ -737,6 +752,22 @@ def build():
                "Le score de test, plus bas, indique un écart de généralisation discuté à la section 5.")
             + f" L'intervalle de confiance du rappel (méthode de Wilson) rappelle qu'avec {int(ts['tp'] + ts['fn'])} tumeurs "
               f"de test, l'incertitude statistique est de plusieurs points.")
+        dtp, dfp = int(ts["tp"] - t25["tp"]), int(ts["fp"] - t25["fp"])
+        if abs(FM["seuil"]["valeur"] - 0.25) > 1e-9:
+            if dtp > 0:
+                R.p(f"**Effet du seuil sur le test.** Par rapport au seuil par défaut 0,25, le seuil retenu "
+                    f"({fr(FM['seuil']['valeur'], 3)}) retrouve {dtp} tumeur{'s' if dtp > 1 else ''} de plus "
+                    f"({int(ts['tp'])} contre {int(t25['tp'])}) au prix de {dfp} fausse{'s' if dfp > 1 else ''} "
+                    f"alarme{'s' if dfp > 1 else ''} supplémentaire{'s' if dfp > 1 else ''} ({int(ts['fp'])} contre "
+                    f"{int(t25['fp'])}). Le gain de rappel est réel mais modeste : la courbe F2 est très plate entre 0,1 et "
+                    f"0,4 (tableau détaillé en annexe B), et sur le test le F2 vaut {fr(ts['f2'])} au seuil retenu contre "
+                    f"{fr(t25['f2'])} à 0,25. Ce choix reste cohérent avec l'objectif : une tumeur retrouvée de plus vaut "
+                    f"davantage que quelques fausses alarmes, écartées en un coup d'œil par le lecteur.")
+            else:
+                R.p(f"**Effet du seuil sur le test.** Sur le test, le seuil retenu ({fr(FM['seuil']['valeur'], 3)}) ne "
+                    f"retrouve pas plus de tumeurs que le seuil par défaut 0,25 ({int(ts['tp'])} contre {int(t25['tp'])}) "
+                    f"et ajoute {dfp} fausses alarmes : le gain observé en validation ne se confirme pas, ce qui rappelle "
+                    f"la petite taille des jeux.")
         R.figure("pr", FIGURES / "test_PR_curve.png", "Courbe précision-rappel sur le test (Ultralytics)", 12)
     else:
         R.T("test")
@@ -760,34 +791,50 @@ def build():
     R.h2("5.2 Faux négatifs : tumeurs manquées")
     if FM:
         er = FM["erreurs_test"]
+        ae = cfg.get("analyse_erreurs") or {}
         am, at = er.get("aire_mediane_manquees_pct"), er.get("aire_mediane_trouvees_pct")
+        ref_fn = R.F("fn")
+        ref_t = R.F("tailles_fn")
         taille = ""
         if am is not None and at is not None:
             taille = (f" Les tumeurs manquées ont une aire médiane de {fr(am, 2)} % de l'image contre {fr(at, 2)} % pour "
-                      f"les tumeurs trouvées ({R.F('tailles_fn')}) : "
+                      f"les tumeurs trouvées ({ref_t}) : "
                       + ("**les petites lésions sont nettement plus souvent manquées**, ce qui est cohérent avec la "
                          "distribution des tailles observée à la section 2.4." if am < 0.8 * at else
                          "la taille n'explique pas à elle seule les oublis ; le contraste et l'aspect de la lésion jouent "
                          "aussi."))
-        R.p(f"Au seuil retenu, {er['images_avec_fn']} images du test contiennent au moins une tumeur manquée "
-            f"({R.F('fn')}).{taille}")
-        R.figure("fn", FIGURES / "test_faux_negatifs.png", "Exemples de faux négatifs sur le test (vert : annotation, orange : prédiction)", 15.5)
+        R.p(f"Au seuil retenu, {er['images_avec_fn']} images du test contiennent au moins une tumeur comptée comme "
+            f"manquée ({ref_fn}).{taille}")
+        R.figure("fn", FIGURES / "test_faux_negatifs.png", "Faux négatifs sur le test (vert : annotation, orange : prédiction)", 15.5)
+        if ae.get("faux_negatifs"):
+            R.p("Commentaire image par image :")
+            R.bullets([f"**{k}** : {v}" for k, v in ae["faux_negatifs"].items()])
+            if ae.get("synthese_fn"):
+                R.p(ae["synthese_fn"])
+        else:
+            R.p("L'examen des exemples permet de distinguer plusieurs causes typiques, à confirmer image par image : "
+                "(a) lésion **petite ou peu contrastée**, proche du bruit ou d'une structure normale ; (b) **prédiction mal "
+                "placée** dont l'IoU reste inférieur à 0,5 (la lésion est vue mais la boîte englobe aussi l'œdème, ou au "
+                "contraire seulement le centre) ; (c) **deuxième lésion** d'une même coupe, moins visible que la première ; "
+                "(d) coupe de **faible résolution** agrandie, où la texture tumorale est lissée. Dans le cas (b), la tumeur "
+                "serait en pratique vue par l'utilisateur : le rappel « image » du tableau de la section 4.5 en tient compte.")
         R.figure("tailles_fn", FIGURES / "test_tailles_fn.png", "Taille des tumeurs trouvées et manquées (test)", 12)
-        R.p("L'examen des exemples permet de distinguer plusieurs causes typiques, à confirmer image par image : "
-            "(a) lésion **petite ou peu contrastée**, proche du bruit ou d'une structure normale ; (b) **prédiction mal "
-            "placée** dont l'IoU reste inférieur à 0,5 (la lésion est vue mais la boîte englobe aussi l'œdème, ou au "
-            "contraire seulement le centre) ; (c) **deuxième lésion** d'une même coupe, moins visible que la première ; "
-            "(d) coupe de **faible résolution** agrandie, où la texture tumorale est lissée. Dans le cas (b), la tumeur "
-            "serait en pratique vue par l'utilisateur : le rappel « image » du tableau de la section 4.5 en tient compte.")
     else:
         R.attente("La galerie commentée des faux négatifs du test, la comparaison des tailles des tumeurs trouvées et "
                   "manquées et l'analyse de leurs causes seront insérées ici.")
     R.h2("5.3 Faux positifs")
     if FM and (FIGURES / "test_faux_positifs.png").exists():
-        R.p(f"La {R.F('fp')} présente des fausses alarmes du test. Les causes typiques à rechercher sur ces exemples sont "
-            f"des structures hyperintenses normales (vaisseaux rehaussés, plexus choroïdes, graisse orbitaire ou du scalp), "
-            f"une seconde boîte sur la même lésion, ou une lésion réelle non annotée. Au seuil bas retenu pour favoriser "
-            f"le rappel, ces fausses alarmes sont le prix accepté.")
+        ae = cfg.get("analyse_erreurs") or {}
+        er = FM["erreurs_test"]
+        ts = FM["test_seuil_retenu"]
+        if ae.get("faux_positifs"):
+            R.p(f"Au seuil retenu, le test compte {int(ts['fp'])} fausses alarmes réparties sur {er['images_avec_fp']} "
+                f"images ; la {R.F('fp')} en montre huit. " + ae["faux_positifs"])
+        else:
+            R.p(f"La {R.F('fp')} présente des fausses alarmes du test. Les causes typiques à rechercher sur ces exemples sont "
+                f"des structures hyperintenses normales (vaisseaux rehaussés, plexus choroïdes, graisse orbitaire ou du scalp), "
+                f"une seconde boîte sur la même lésion, ou une lésion réelle non annotée. Au seuil bas retenu pour favoriser "
+                f"le rappel, ces fausses alarmes sont le prix accepté.")
         R.figure("fp", FIGURES / "test_faux_positifs.png", "Exemples de faux positifs sur le test", 15.5)
     else:
         R.attente("Les exemples de faux positifs du test et leur interprétation seront insérés ici.")
@@ -822,8 +869,9 @@ def build():
     R.h2("6.1 Technologie choisie")
     R.p("Nous avons retenu **Hugging Face Spaces avec Gradio**, solution recommandée par le sujet : quelques lignes de "
         "Python suffisent, le service héberge gratuitement le fichier de poids, fournit une adresse publique permanente et "
-        "un matériel « CPU basic » (2 vCPU, 16 Go de mémoire) suffisant pour un modèle nano. Les alternatives ont été "
-        "écartées pour les raisons du tableau suivant.")
+        "un matériel « CPU basic » (2 vCPU, 16 Go de mémoire) suffisant pour le modèle retenu"
+        + (f" ({nom(FM['modele'])} : environ {fr(V['cpu_pt_ms'], 0)} ms par image sur CPU, section 6.3)" if (FM and V) else "")
+        + ". Les alternatives ont été écartées pour les raisons du tableau suivant.")
     R.table("deploiement", ["Solution", "Raison du choix ou du rejet"], [
         ["Hugging Face Spaces + Gradio", "retenue : simple, gratuite, gros fichiers acceptés, lien public"],
         ["Streamlit Community Cloud", "ressources plus limitées, PyTorch lourd à installer"],
@@ -861,7 +909,9 @@ def build():
         R.p(f"La {R.F('capture')} montre l'application en ligne sur une coupe IRM.")
         R.figure("capture", cap, "Application déployée sur Hugging Face Spaces", 15.5)
     else:
-        R.attente("Ajouter une capture de l'application en ligne dans `app/capture_app.png` : elle sera insérée ici.")
+        R.attente("Ajouter une capture de l'application en ligne dans `app/capture_app.png`, puis relancer "
+                  "`python src/build_report.py` : elle sera insérée ici.", titre="À compléter après le déploiement. ",
+                  auto=False)
     para = R.doc.add_paragraph(); para.add_run("Lien public : ").bold = True; R.hyperlink(para, li["application"])
     trep = li.get("temps_reponse_ms")
     if trep:
@@ -882,7 +932,7 @@ def build():
         tu, ts = FM["test_ultralytics"], FM["test_seuil_retenu"]
         R.p(f"Nous avons construit une chaîne complète et reproductible : exploration, découpage par patient, quatre "
             f"expériences, sélection et seuil sur la validation, évaluation unique sur le test, export et déploiement. Le "
-            f"modèle retenu ({FM['modele']}, {FM['meilleure_experience']}) obtient un mAP50 de {fr(FM['val_mAP50_meilleur'])} "
+            f"modèle retenu ({nom(FM['modele'])}, {FM['meilleure_experience']}) obtient un mAP50 de {fr(FM['val_mAP50_meilleur'])} "
             f"en validation (objectif 0,70 {'atteint' if FM['val_mAP50_meilleur'] >= 0.7 else 'non atteint'}) et de "
             f"{fr(tu['mAP50'])} en test, avec un rappel de {pct(ts['rappel'])} au seuil {fr(FM['seuil']['valeur'], 3)}.")
     else:
@@ -900,6 +950,8 @@ def build():
         "boîte pour suivre le volume tumoral.",
         "Comparer avec un **classifieur CNN** tumeur / pas de tumeur sur les mêmes images (bonus du sujet), le détecteur "
         "servant ensuite à localiser.",
+        "Réduire les **boîtes doublons** sur une même lésion (principale source de fausses alarmes) en abaissant le "
+        "seuil IoU de la suppression des non-maxima (0,7 par défaut) ou en fusionnant les boîtes qui se recouvrent.",
         "Augmenter la **résolution d'entrée** (imgsz 800–1024) ou utiliser l'inférence par tuiles pour les petites lésions.",
         "**Validation croisée par patient** (k plis) pour réduire l'incertitude liée à la petite taille du test.",
         "Exploiter le **contexte 3D** (coupes voisines empilées en canaux) au lieu de coupes isolées.",

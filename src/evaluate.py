@@ -187,8 +187,8 @@ def main():
             fp_items.append((s, f"{fp} fausse(s) alarme(s)"))
         if tp and not fn and not fp:
             tp_items.append((s, "détection correcte"))
-    gallery(fn_items[:12], f"Faux négatifs sur le test (seuil {thr:.2f})", FIGURES / "test_faux_negatifs.png", thr, iou_thr)
-    gallery(fp_items[:8], f"Faux positifs sur le test (seuil {thr:.2f})", FIGURES / "test_faux_positifs.png", thr, iou_thr)
+    gallery(fn_items[:12], f"Faux négatifs sur le test (seuil {thr:.3f})", FIGURES / "test_faux_negatifs.png", thr, iou_thr)
+    gallery(fp_items[:8], f"Faux positifs sur le test (seuil {thr:.3f})", FIGURES / "test_faux_positifs.png", thr, iou_thr)
     gallery(tp_items[:8], "Détections correctes sur le test", FIGURES / "test_bonnes_detections.png", thr, iou_thr)
 
     fig, ax = plt.subplots(figsize=(6.5, 3.3))
