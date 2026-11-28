@@ -1,0 +1,12 @@
+# Python 3.9 à 3.13 (entraînement réalisé sur Colab : Python 3.13, GPU T4)
+ultralytics>=8.3.0      # YOLO11 (entraînement, validation, export) - installe torch
+onnx>=1.16
+onnxslim>=0.1.30
+onnxruntime>=1.17
+numpy
+pandas
+matplotlib
+pillow
+pyyaml
+python-docx>=1.1        # génération du rapport
+gradio>=5.0             # application (test local)

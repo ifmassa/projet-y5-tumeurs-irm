@@ -47,7 +47,7 @@ qui privilégie le rappel. Le test n'est évalué qu'une fois.
 
 ```
 README.md            ce fichier
-requirements.txt     bibliothèques (Python 3.9-3.12)
+requirements.txt     bibliothèques (Python 3.9-3.13)
 config.yaml          noms, liens, hyperparamètres, plan d'expériences
 notebooks/           01_exploration (exécuté), 02_entrainement_colab, 03_evaluation_export_colab
 src/                 prepare_split, explore, train, evaluate, export, build_report, ...
@@ -63,7 +63,7 @@ data/README.md       comment obtenir les données (non versionnées) ; data/spli
 dépôt dans la première cellule, choisir *Exécution > Modifier le type d'exécution > GPU*, tout exécuter, puis faire de même
 avec `notebooks/03_evaluation_export_colab.ipynb`. Récupérer `resultats_y5.zip` et le décompresser dans le dépôt.
 
-**En local** (Python 3.9 à 3.12) :
+**En local** (Python 3.9 à 3.13) :
 
 ```bash
 pip install -r requirements.txt

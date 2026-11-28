@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import math
+import platform
 import re
 import sys
 from pathlib import Path
@@ -624,7 +625,7 @@ def build():
     mat = X[0].get("materiel", "") if X else ""
     R.p(f"L'exploration et la préparation des données ont été réalisées sur CPU. Les entraînements sont exécutés sur "
         f"**Google Colab** avec un GPU gratuit{(' (' + mat + ')') if mat else ' (NVIDIA T4)'} via le notebook "
-        f"`02_entrainement_colab.ipynb`. Logiciels : Python 3.12, Ultralytics "
+        f"`02_entrainement_colab.ipynb`. Logiciels : Python {platform.python_version()}, Ultralytics "
         f"{(V or {}).get('ultralytics', '≥ 8.3')}, PyTorch, ONNX Runtime pour l'export, Gradio pour l'application.")
 
     # ================= 4. EXPÉRIENCES ET RÉSULTATS =================
